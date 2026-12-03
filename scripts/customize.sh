@@ -42,6 +42,19 @@ INFO
 echo "    已写入 /etc/nanopi-release"
 
 # ---------------------------------------------------------------
+# rust：不从 Rust 官方 CI 下载预编译 LLVM，改为本地编译
+# ImmortalWrt packages 仍设为 true，而 Rust CI 会定期删除旧版本的构建产物，
+# 2026-12 起 rust 1.96.0 对应的文件已 404，导致编译失败。
+# OpenWrt 官方 2026-03 已改为 false（openwrt/packages 47cadedca），这里与之一致。
+# 代价是首次编译多出约一小时。ImmortalWrt 改过来后这段自动不起作用。
+# ---------------------------------------------------------------
+RUST_MK=feeds/packages/lang/rust/Makefile
+if [ -f "$RUST_MK" ] && grep -q 'llvm.download-ci-llvm=true' "$RUST_MK"; then
+	sed -i 's/llvm\.download-ci-llvm=true/llvm.download-ci-llvm=false/' "$RUST_MK"
+	echo "    rust         -> 本地编译 LLVM"
+fi
+
+# ---------------------------------------------------------------
 # OpenClash 面板 zashboard 改用本仓库固定保存的版本（原项目已停更）
 # 详见 vendor/zashboard/README.md
 # ---------------------------------------------------------------
