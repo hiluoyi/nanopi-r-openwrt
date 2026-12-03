@@ -41,4 +41,10 @@ cat > files/etc/nanopi-release <<-INFO
 INFO
 echo "    已写入 /etc/nanopi-release"
 
+# ---------------------------------------------------------------
+# OpenClash 面板 zashboard 改用本仓库固定保存的版本（原项目已停更）
+# 详见 vendor/zashboard/README.md
+# ---------------------------------------------------------------
+bash "$(dirname "$0")/zashboard.sh"
+
 echo ">>> 自定义修改完成"

@@ -66,6 +66,7 @@ Windows 下用 [balenaEtcher](https://etcher.balena.io/) 或 Rufus 写卡即可�
 | 默认 IP、主机名等出厂模板 | `scripts/customize.sh` |
 | 首次开机执行的设置 | `files/etc/uci-defaults/99-custom-settings` |
 | 塞任意文件进固件 | 直接放进 `files/` 下对应路径 |
+| OpenClash 自带的 zashboard 面板版本 | `vendor/zashboard/`（说明见该目录 README） |
 | 加第三方软件源 | `scripts/feeds.sh` |
 
 改完 push，到 Actions 页面手动触发 **Build OpenWrt** 即可。
@@ -103,3 +104,4 @@ Windows 下用 [balenaEtcher](https://etcher.balena.io/) 或 Rufus 写卡即可�
 ## 许可
 
 构建脚本以 MIT 许可发布。固件本身遵循 OpenWrt / ImmortalWrt 及各软件包各自的许可。
+`vendor/zashboard/` 下的文件来自 [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard)，遵循其 MIT 许可（见该目录 `LICENSE`）。
