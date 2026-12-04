@@ -26,7 +26,7 @@ R2S 和 R5S 同属 `rockchip/armv8`（aarch64_generic）架构，**一次编译�
 同一块板用 LEDE 固件可以正常运行。因此 R4S 另有一条基于
 [coolsnowwolf/lede](https://github.com/coolsnowwolf/lede) 的构建：
 
-- 工作流：`.github/workflows/build-r4s-lede.yml`（Actions → Build R4S (LEDE)，手动触发）
+- 工作流：`.github/workflows/build-r4s-lede.yml`（Actions → Build R4S (LEDE)，可手动触发，每月 1 号北京时间 06:00 自动构建）
 - 配置：`config-lede/r4s.config`
 - 发布标签：`r4s-lede-日期`
 - **默认密码是 `password`**（LEDE 默认），与 ImmortalWrt 版的空密码不同
@@ -75,7 +75,7 @@ Windows 下用 [balenaEtcher](https://etcher.balena.io/) 或 Rufus 写卡即可�
 ## 构建
 
 - **手动**：Actions → Build OpenWrt → Run workflow
-- **自动**：每月 1 号北京时间 04:00 跑一次
+- **自动**：每月 1 号北京时间 04:00 跑一次（R4S 的 LEDE 版在 06:00）；GitHub 的定时任务高峰期可能推迟数小时
 - **耗时**：首次约 2.5~3.5 小时；`dl` 和 `ccache` 命中后约 1 小时
 - **调试**：触发时勾选 `ssh_debug`，会开一个 tmate SSH 会话进去看
 

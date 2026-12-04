@@ -7,6 +7,9 @@ on:
         description: '构建完成后发布 Release'
         type: boolean
         default: true
+  schedule:
+    # 每月 1 号 北京时间 06:00 自动构建一次（错开 R2S/R5S 的 04:00）
+    - cron: '0 22 1 * *'
 
 env:
   REPO_URL: https://github.com/coolsnowwolf/lede
@@ -153,7 +156,7 @@ jobs:
           retention-days: 30
 
       - name: Publish release
-        if: inputs.make_release
+        if: inputs.make_release || github.event_name == 'schedule'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: r4s-lede-${{ env.BUILD_DATE }}
