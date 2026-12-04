@@ -49,9 +49,20 @@ echo "    已写入 /etc/nanopi-release"
 # 代价是首次编译多出约一小时。ImmortalWrt 改过来后这段自动不起作用。
 # ---------------------------------------------------------------
 RUST_MK=feeds/packages/lang/rust/Makefile
-if [ -f "$RUST_MK" ] && grep -q 'llvm.download-ci-llvm=true' "$RUST_MK"; then
-	sed -i 's/llvm\.download-ci-llvm=true/llvm.download-ci-llvm=false/' "$RUST_MK"
-	echo "    rust         -> 本地编译 LLVM"
+LLVM_TRUE='^[[:space:]]*--set=llvm[.]download-ci-llvm=true([[:space:]]|$)'
+LLVM_FALSE='^[[:space:]]*--set=llvm[.]download-ci-llvm=false([[:space:]]|$)'
+if [ -f "$RUST_MK" ]; then
+	if grep -Eq "$LLVM_TRUE" "$RUST_MK"; then
+		sed -i -E 's/^([[:space:]]*--set=llvm[.]download-ci-llvm=)true([[:space:]]|$)/\1false\2/' "$RUST_MK"
+		# 改完回读确认，不靠 sed 的退出码
+		if grep -Eq "$LLVM_TRUE" "$RUST_MK" || ! grep -Eq "$LLVM_FALSE" "$RUST_MK"; then
+			echo "::error::rust 的 LLVM 设置修改失败"; exit 1
+		fi
+		echo "    rust         -> 本地编译 LLVM"
+	elif ! grep -q 'download-ci-llvm' "$RUST_MK"; then
+		# LEDE 用 CONFIG_RUST_DOWNLOAD_CI_LLVM 开关（默认关闭），含该字样，不会走到这里
+		echo "::warning::rust Makefile 里找不到 download-ci-llvm 设置，写法可能变了，请检查"
+	fi
 fi
 
 # ---------------------------------------------------------------

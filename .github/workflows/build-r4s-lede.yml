@@ -145,6 +145,12 @@ jobs:
           cd openwrt/bin/targets/rockchip/armv8
           rm -rf packages feeds.buildinfo version.buildinfo
           cp "$GITHUB_WORKSPACE/openwrt/.config" ./config.buildinfo
+          # 上游的 sha256sums 是删改上面几个文件之前生成的，按实际发布的文件重新生成并自检
+          rm -f sha256sums
+          find . -maxdepth 1 -type f -printf '%P\n' | LC_ALL=C sort \
+            | xargs -r sha256sum -- > /tmp/sha256sums
+          mv /tmp/sha256sums sha256sums
+          sha256sum --strict -c sha256sums
           echo "FIRMWARE_DIR=$PWD" >> $GITHUB_ENV
           ls -lh
 
