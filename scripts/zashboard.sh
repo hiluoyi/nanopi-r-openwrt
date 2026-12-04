@@ -14,12 +14,14 @@ SRC="$VENDOR/dist"
 # 1. 核对：dist/ 里的文件必须与 SHA256SUMS 完全一致
 #    多一个、少一个、改一个、出现链接等特殊文件，都中止编译
 # ---------------------------------------------------------------
-[ -d "$SRC" ] || { echo "::error::缺少 $SRC"; exit 1; }
-if [ -n "$(find "$SRC" -mindepth 1 ! -type d ! -type f -print -quit)" ]; then
-  echo "::error::vendor/zashboard/dist 里有链接或特殊文件，已中止"; exit 1
-fi
-actual=$(cd "$SRC" && find . -type f | sed 's|^\./||' | sort \
-           | while IFS= read -r f; do sha256sum -- "$f"; done | sort -k2)
+[ -d "$SRC" ] && [ ! -L "$SRC" ] || { echo "::error::$SRC 不存在或是链接"; exit 1; }
+other=$(find "$SRC" -mindepth 1 ! -type d ! -type f -print -quit) \
+  || { echo "::error::检查 vendor/zashboard/dist 失败"; exit 1; }
+[ -z "$other" ] || { echo "::error::vendor/zashboard/dist 里有链接或特殊文件，已中止"; exit 1; }
+# 以 NUL 分隔逐个计算，任何一个文件算不出校验值就整体失败（文件名含换行也不会被拆开）
+actual=$(cd "$SRC" && find . -type f -print0 \
+           | while IFS= read -r -d '' f; do sha256sum -- "${f#./}" || exit 1; done | sort -k2) \
+  || { echo "::error::计算 vendor/zashboard 校验值失败"; exit 1; }
 expected=$(sort -k2 "$VENDOR/SHA256SUMS")
 if [ "$actual" != "$expected" ]; then
   echo "::error::vendor/zashboard 文件集合或内容与 SHA256SUMS 不符，已中止"

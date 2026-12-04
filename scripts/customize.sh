@@ -59,9 +59,10 @@ if [ -f "$RUST_MK" ]; then
 			echo "::error::rust 的 LLVM 设置修改失败"; exit 1
 		fi
 		echo "    rust         -> 本地编译 LLVM"
-	elif ! grep -q 'download-ci-llvm' "$RUST_MK"; then
-		# LEDE 用 CONFIG_RUST_DOWNLOAD_CI_LLVM 开关（默认关闭），含该字样，不会走到这里
-		echo "::warning::rust Makefile 里找不到 download-ci-llvm 设置，写法可能变了，请检查"
+	elif ! grep -Eq "$LLVM_FALSE" "$RUST_MK" \
+	     && ! grep -Eq '^[[:space:]]*--download-ci-llvm[[:space:]].*CONFIG_RUST_DOWNLOAD_CI_LLVM' "$RUST_MK"; then
+		# 已知两种写法：ImmortalWrt 的 --set=…=false，LEDE 的 CONFIG_RUST_DOWNLOAD_CI_LLVM 开关（默认关闭）
+		echo "::warning::rust Makefile 里的 download-ci-llvm 写法不认识，请检查是否会去下载预编译 LLVM"
 	fi
 fi
 

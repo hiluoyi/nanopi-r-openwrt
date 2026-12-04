@@ -3,7 +3,8 @@
 OpenClash 的 Web 面板之一。原项目 [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard)
 最后一次提交在 2026-11-27，仓库于 2026-12-02 归档、停止维护。为避免上游删除后固件里的面板失效，
 这里固定保存它 2026-11-27 的最终构建。编译时由 `scripts/zashboard.sh` 写入
-OpenClash 软件包的面板目录，替换自带的旧版；找不到该目录时，改为通过 `files/` 放入固件。
+OpenClash 软件包的面板目录（`root/usr/share/openclash/ui/zashboard`），替换自带的旧版；
+软件包里找不到 `ui` 这一层目录时，改为通过 `files/` 放入固件。
 
 | 项 | 值 |
 |---|---|
